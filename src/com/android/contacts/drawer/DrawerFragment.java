@@ -327,6 +327,16 @@ public class DrawerFragment extends Fragment implements AccountsListener {
         }
     }
 
+    public List<ContactListFilter> getAccountFilters() {
+        return mDrawerAdapter == null
+                ? new ArrayList<ContactListFilter>() : mDrawerAdapter.getAccountFilters();
+    }
+
+    public List<GroupListItem> getGroupItems() {
+        return mDrawerAdapter == null
+                ? new ArrayList<GroupListItem>() : mDrawerAdapter.getGroupItems();
+    }
+
     private void applyTopInset(int insetTop) {
         // set height of the scrim
         mScrimDrawable.setIntrinsicHeight(insetTop);

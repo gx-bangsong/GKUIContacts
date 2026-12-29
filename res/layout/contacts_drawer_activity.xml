@@ -34,6 +34,23 @@
             layout="@layout/people_activity_toolbar"
             android:id="@+id/toolbar_parent" />
 
+        <HorizontalScrollView
+            android:id="@+id/filter_chip_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <LinearLayout
+                android:id="@+id/filter_chip_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
         <FrameLayout
             android:id="@+id/content_frame"
             android:layout_width="match_parent"

@@ -536,4 +536,7 @@
     <string name="lunar_date_with_year">"农历%1$d年%2$s%3$s"</string>
     <string name="lunar_date_without_year">"农历%2$s%3$s"</string>
     <string name="lunar_leap_month">"闰%1$s"</string>
+    <string name="filter_chip_all">全部</string>
+    <string name="filter_chip_accounts">账户</string>
+    <string name="filter_chip_groups">分组</string>
 </resources>

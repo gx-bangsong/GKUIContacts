@@ -43,6 +43,17 @@ import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
+import android.widget.TextView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -185,6 +196,10 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     /** Navigation drawer related */
     private DrawerLayout mDrawerLayout;
     private DrawerFragment mDrawerFragment;
+    private HorizontalScrollView mFilterChipScroll;
+    private TextView mChipAll;
+    private TextView mChipAccount;
+    private TextView mChipGroup;
     private ContactsActionBarDrawerToggle mToggle;
     private Toolbar mToolbar;
 
@@ -380,7 +395,10 @@ public class PeopleActivity extends AppCompatContactsActivity implements
         mToggle = new ContactsActionBarDrawerToggle(this, mDrawerLayout, mToolbar,
                 R.string.navigation_drawer_open, R.string.navigation_drawer_close);
         mDrawerLayout.setDrawerListener(mToggle);
-        // Set fallback handler for when drawer is disabled.
+        // Hamburger drawer is replaced by filter chips; keep the drawer closed and locked.
+        mToggle.setDrawerIndicatorEnabled(false);
+        mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        setupFilterChips();        // Set fallback handler for when drawer is disabled.
         mToggle.setToolbarNavigationClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1019,11 +1037,112 @@ public class PeopleActivity extends AppCompatContactsActivity implements
         showFabWithAnimation(/* showFab */ false);
     }
 
+    private void setupFilterChips() {
+        mFilterChipScroll = (HorizontalScrollView) findViewById(R.id.filter_chip_scroll);
+        final LinearLayout row = (LinearLayout) findViewById(R.id.filter_chip_row);
+        mChipAll = addFilterChip(row, R.string.filter_chip_all, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchToAllContacts();
+            }
+        });
+        mChipAccount = addFilterChip(row, R.string.filter_chip_accounts,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showAccountFilterMenu(v);
+                    }
+                });
+        mChipGroup = addFilterChip(row, R.string.filter_chip_groups, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showGroupMenu(v);
+            }
+        });
+        selectFilterChip(mChipAll);
+    }
+
+    private TextView addFilterChip(LinearLayout row, int labelRes, View.OnClickListener listener) {
+        final TextView chip = new TextView(this);
+        chip.setText(labelRes);
+        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        chip.setGravity(Gravity.CENTER);
+        chip.setPadding(dp(16), dp(8), dp(16), dp(8));
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(8));
+        row.addView(chip, lp);
+        chip.setOnClickListener(listener);
+        styleFilterChip(chip, false);
+        return chip;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void styleFilterChip(TextView chip, boolean selected) {
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(8));
+        if (selected) {
+            bg.setColor(0xFFD3E3FD);
+            chip.setTextColor(0xFF041E49);
+        } else {
+            bg.setColor(Color.TRANSPARENT);
+            bg.setStroke(dp(1), 0xFF74777F);
+            chip.setTextColor(0xFF43474E);
+        }
+        chip.setBackground(bg);
+    }
+
+    private void selectFilterChip(TextView selected) {
+        final TextView[] chips = {mChipAll, mChipAccount, mChipGroup};
+        for (TextView chip : chips) {
+            if (chip != null) {
+                styleFilterChip(chip, chip == selected);
+            }
+        }
+    }
+
+    private void showAccountFilterMenu(View anchor) {
+        final List<ContactListFilter> filters = mDrawerFragment.getAccountFilters();
+        if (filters.isEmpty()) {
+            return;
+        }
+        final PopupMenu menu = new PopupMenu(this, anchor);
+        for (int i = 0; i < filters.size(); i++) {
+            menu.getMenu().add(0, i, i, filters.get(i).accountName);
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            onAccountViewSelected(filters.get(item.getItemId()));
+            return true;
+        });
+        menu.show();
+    }
+
+    private void showGroupMenu(View anchor) {
+        final List<GroupListItem> groups = mDrawerFragment.getGroupItems();
+        if (groups.isEmpty()) {
+            return;
+        }
+        final PopupMenu menu = new PopupMenu(this, anchor);
+        for (int i = 0; i < groups.size(); i++) {
+            menu.getMenu().add(0, i, i, groups.get(i).getTitle());
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            onGroupViewSelected(groups.get(item.getItemId()));
+            return true;
+        });
+        menu.show();
+    }
+
     public void switchToAllContacts() {
         popSecondLevel();
         mShouldSwitchToAllContacts = false;
         mCurrentView = ContactsView.ALL_CONTACTS;
         mDrawerFragment.setNavigationItemChecked(ContactsView.ALL_CONTACTS);
+        selectFilterChip(mChipAll);
         showFabWithAnimation(/* showFab */ true);
         mContactsListFragment.scrollToTop();
         resetFilter();
@@ -1084,18 +1203,13 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     }
 
     public void setDrawerLockMode(boolean enabled) {
-        // Prevent drawer from being opened by sliding from the start of screen.
-        mDrawerLayout.setDrawerLockMode(enabled ? DrawerLayout.LOCK_MODE_UNLOCKED
-                : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-
-        // Order of these statements matter.
-        // Display back button and disable drawer indicator.
-        if (enabled) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-            mToggle.setDrawerIndicatorEnabled(true);
-        } else {
-            mToggle.setDrawerIndicatorEnabled(false);
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        // The hamburger drawer is gone; the drawer stays closed and locked.
+        mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        mToggle.setDrawerIndicatorEnabled(false);
+        // Sub-pages show a back arrow instead.
+        getSupportActionBar().setDisplayHomeAsUpEnabled(!enabled);
+        if (mFilterChipScroll != null) {
+            mFilterChipScroll.setVisibility(enabled ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -1205,6 +1319,7 @@ public class PeopleActivity extends AppCompatContactsActivity implements
     @Override
     public void onGroupViewSelected(GroupListItem groupListItem) {
         onGroupMenuItemClicked(groupListItem.getGroupId());
+        selectFilterChip(mChipGroup);
     }
 
     @Override
@@ -1212,6 +1327,7 @@ public class PeopleActivity extends AppCompatContactsActivity implements
         final Intent intent = new Intent();
         intent.putExtra(AccountFilterActivity.EXTRA_CONTACT_LIST_FILTER, filter);
         onFilterMenuItemClicked(intent);
+        selectFilterChip(mChipAccount);
     }
 
     /*

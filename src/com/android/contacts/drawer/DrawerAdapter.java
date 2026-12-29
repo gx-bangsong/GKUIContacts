@@ -174,6 +174,22 @@ public class DrawerAdapter extends BaseAdapter {
         notifyChangeAndRebuildList();
     }
 
+    public List<ContactListFilter> getAccountFilters() {
+        final List<ContactListFilter> filters = new ArrayList<>();
+        for (AccountEntryItem item : mAccountEntries) {
+            filters.add(item.account);
+        }
+        return filters;
+    }
+
+    public List<GroupListItem> getGroupItems() {
+        final List<GroupListItem> groups = new ArrayList<>();
+        for (GroupEntryItem item : mGroupEntries) {
+            groups.add(item.group);
+        }
+        return groups;
+    }
+
     public void setGroups(List<GroupListItem> groupListItems, boolean areGroupWritable) {
         final ArrayList<GroupEntryItem> groupEntries = new ArrayList<GroupEntryItem>();
         for (GroupListItem group : groupListItems) {
