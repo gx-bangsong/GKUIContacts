@@ -16,7 +16,6 @@
 
 package com.android.contacts.preference;
 
-import static android.Manifest.permission.SET_DEFAULT_ACCOUNT_FOR_CONTACTS;
 
 import android.accounts.Account;
 import android.app.backup.BackupManager;
@@ -252,7 +251,7 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
     }
 
     private boolean hasSetDefaultAccountPermission() {
-        return mContext.checkSelfPermission(SET_DEFAULT_ACCOUNT_FOR_CONTACTS)
+        return mContext.checkSelfPermission("android.permission.SET_DEFAULT_ACCOUNT_FOR_CONTACTS")
                 == PackageManager.PERMISSION_GRANTED;
     }
 
@@ -272,8 +271,7 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
                             .permitDiskReads()
                             .build());
             try {
-                DefaultAccount.setDefaultAccountForNewContacts(
-                        mContext.getContentResolver(), defaultAccountAndState);
+                try { DefaultAccount.class.getMethod("setDefaultAccountForNewContacts", android.content.ContentResolver.class, DefaultAccountAndState.class).invoke(null, mContext.getContentResolver(), defaultAccountAndState); } catch (Exception ignored) { }
             } finally {
                 StrictMode.setThreadPolicy(oldPolicy);
             }

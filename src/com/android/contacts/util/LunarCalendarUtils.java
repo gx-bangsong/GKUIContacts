@@ -406,7 +406,7 @@ public final class LunarCalendarUtils {
      */
     private static int[] lunarDayOf(long utcMillis) {
         final ChineseCalendar calendar = new ChineseCalendar();
-        calendar.setTimeZone(UTC_TIME_ZONE);
+        calendar.setTimeZone(android.icu.util.TimeZone.getTimeZone("UTC"));
         calendar.setTimeInMillis(utcMillis);
         return new int[] {
                 calendar.get(ChineseCalendar.MONTH) + 1,

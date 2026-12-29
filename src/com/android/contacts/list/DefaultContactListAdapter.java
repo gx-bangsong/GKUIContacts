@@ -276,7 +276,7 @@ public class DefaultContactListAdapter extends ContactListAdapter {
         if (isSearchMode()) {
             bindSearchSnippet(view, cursor);
         } else {
-            view.setSnippet(null);
+            view.setSnippet(ContactRowDetails.lookup(getContext(), cursor.getLong(ContactQuery.CONTACT_ID)));
         }
     }
 

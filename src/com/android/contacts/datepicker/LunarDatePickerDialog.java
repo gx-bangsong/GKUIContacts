@@ -138,9 +138,9 @@ public class LunarDatePickerDialog extends AlertDialog implements OnClickListene
             if (mUpdating) {
                 return;
             }
-            final int mode = checkedId == R.id.date_mode_lunar ? MODE_LUNAR : MODE_GREGORIAN;
-            if (mode != mMode) {
-                switchMode(mode);
+            final int newMode = checkedId == R.id.date_mode_lunar ? MODE_LUNAR : MODE_GREGORIAN;
+            if (newMode != mMode) {
+                switchMode(newMode);
             }
         });
 

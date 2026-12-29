@@ -462,7 +462,21 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
                     this, REQUEST_CODE_CUSTOM_CONTACTS_FILTER, filter);
         } else if (KEY_DEFAULT_ACCOUNT.equals(prefKey)) {
             Intent intent = new Intent(Settings.ACTION_SET_DEFAULT_ACCOUNT);
-            startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2);
+            // Not every ROM ships a handler for this action; fall back to the
+            // system app-settings page instead of throwing ActivityNotFound.
+            if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+                intent = new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
+                if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+                    intent = new Intent(android.provider.Settings.ACTION_APPLICATION_SETTINGS);
+                }
+            }
+            try {
+                startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_ACCOUNT_CP2);
+            } catch (android.content.ActivityNotFoundException e) {
+                android.util.Log.w("ContactsPreference",
+                        "No activity for SET_DEFAULT_ACCOUNT", e);
+            }
+            return true;
         }
         return false;
     }
